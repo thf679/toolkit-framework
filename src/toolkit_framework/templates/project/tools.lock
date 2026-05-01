@@ -1,0 +1,19 @@
+schema_version: 1
+
+# Each entry pins one tool repository at a specific version. The framework
+# clones (or expects to find) the tool's source at `path` and reads its
+# `tool.yaml` to wire it into the runtime.
+#
+# Example — uncomment and edit to add real tools:
+#
+# registry:
+#   - name: logger
+#     source: github.com/your-org/tool-logger
+#     version: v1.0.0
+#     path: tools/logger
+#   - name: linter
+#     source: github.com/your-org/tool-linter
+#     version: v2.1.0
+#     path: tools/linter
+
+registry: []

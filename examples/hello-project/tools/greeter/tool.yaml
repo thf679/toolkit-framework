@@ -1,0 +1,17 @@
+schema_version: 1
+name: greeter
+version: 1.0.0
+description: Produces a friendly greeting for a given name.
+
+entry:
+  module: src
+  class: GreeterTool
+
+contracts:
+  provides:
+    - name: greet
+      description: Return "Hello, <name>!" for the given name.
+
+runtime:
+  min_python: "3.10"
+  dependencies: []

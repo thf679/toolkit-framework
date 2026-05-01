@@ -1,0 +1,18 @@
+schema_version: 1
+name: {{name}}
+version: {{version}}
+description: {{description}}
+
+entry:
+  module: src
+  class: {{class_name}}
+
+contracts:
+  provides:
+    - name: {{name}}
+      description: TODO — describe the capability this tool exposes.
+  consumes: []
+
+runtime:
+  min_python: "{{min_python}}"
+  dependencies: []

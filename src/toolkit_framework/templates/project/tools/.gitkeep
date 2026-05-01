@@ -1,0 +1,2 @@
+# Tool source directories live here. Each tool gets its own subdirectory
+# named after its `name` in tools.lock, e.g. `tools/linter/`.

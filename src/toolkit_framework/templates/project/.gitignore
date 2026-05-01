@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+build/
+dist/
+.venv/
+venv/
+.vscode/
+.idea/
+.DS_Store
+
+# Local override file (per ARCHITECTURE.md §2.3)
+tools.local.yaml

@@ -1,0 +1,12 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  ci:
+    uses: thf679/toolkit-framework/.github/workflows/reusable-tool-ci.yml@main
+    with:
+      python-version: "{{min_python}}"

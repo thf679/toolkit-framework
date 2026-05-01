@@ -1,0 +1,87 @@
+name: Reusable Tool CI
+
+# Tool repositories include this workflow with `uses:` to inherit a consistent
+# CI pipeline. See README.md in the framework repo for caller examples.
+
+on:
+  workflow_call:
+    inputs:
+      python-version:
+        description: Python version to run tests against.
+        type: string
+        required: false
+        default: "3.11"
+      framework-ref:
+        description: Branch/tag/SHA of toolkit-framework to install (PyPI by default).
+        type: string
+        required: false
+        default: ""
+      run-lint:
+        description: Run ruff lint pass if a config is detected.
+        type: boolean
+        required: false
+        default: true
+      pytest-args:
+        description: Extra arguments forwarded to pytest.
+        type: string
+        required: false
+        default: ""
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out tool repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ inputs.python-version }}
+
+      - name: Install toolkit-framework
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -n "${{ inputs.framework-ref }}" ]; then
+            pip install "git+https://github.com/thf679/toolkit-framework.git@${{ inputs.framework-ref }}"
+          else
+            # Pull from PyPI when published; fall back to git main otherwise.
+            pip install toolkit-framework \
+              || pip install "git+https://github.com/thf679/toolkit-framework.git@main"
+          fi
+
+      - name: Install tool (with dev extras when available)
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f pyproject.toml ]; then
+            pip install -e ".[dev]" || pip install -e .
+          fi
+
+      - name: Validate tool.yaml
+        if: hashFiles('tool.yaml') != ''
+        run: toolkit validate tool.yaml
+
+      - name: Run tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -d tests ]; then
+            pip install pytest
+            pytest ${{ inputs.pytest-args }}
+          else
+            echo "No tests/ directory — skipping pytest."
+          fi
+
+      - name: Lint with ruff
+        if: ${{ inputs.run-lint }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if pip show ruff >/dev/null 2>&1 || pip install ruff; then
+            ruff check . || exit_code=$?
+            if [ -n "${exit_code:-}" ] && [ "${exit_code}" -ne 0 ]; then
+              exit "${exit_code}"
+            fi
+          fi
